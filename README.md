@@ -1,33 +1,48 @@
 ﻿# Poe2MCP
 
-Read PoE2 character, equipment, skill and Squire snapshots through 18 local MCP tools. Run Poe2MCP/Install-MCP.bat for Codex CLI and start a new session.
+Ask your AI assistant about the Path of Exile 2 character you are playing. A local MCP server exposes 18 tools for checking character snapshots, equipment, skills and Squire gear.
 
-[Download Windows x64](https://github.com/misternay/Poe2MCP/releases/latest) · [ภาษาไทย](README.th.md)
+[**Download for Windows x64**](https://github.com/misternay/Poe2MCP/releases/latest) · [ภาษาไทย](README.th.md) · [Full setup guide](docs/README.en.md)
 
-Choose **Poe2MCP-v1.0.0.zip** under Assets. Extract into GameHelper/Plugins, reload all plugins and enable Poe2MCP.
+![Example character check showing a level 42 character and a level 41 saved build](docs/example.png)
 
-## Developer guide
+*Illustrated example using test data. A level mismatch is a reason to refresh the export before using its estimates.*
 
-For the ready-to-install package see [Thai](docs/README.md) or [English](docs/README.en.md). The source contains Plugin (C#), Server (Python), docs and the installer templates in package.
+## Connect your first character
 
-## Windows x64
+1. Download **Poe2MCP-v1.0.0.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
+2. For **Codex CLI**, run `Poe2MCP/Install-MCP.bat`. It registers or replaces the current user's **poe2** server. Start a new Codex session.
+3. In GameHelper, select **Reload all plugins**, enable **Poe2MCP** and enter an area. Wait 3–5 seconds and check the level under **LIVE**.
 
-Install the .NET 10 SDK and Python 3.12. Use an existing GameHelper installation with GameHelper.dll, GameOffsets.dll, ImGui.NET.dll, Newtonsoft.Json.dll, ClickableTransparentOverlay.dll and Plugins/ItemSkillSocketCheck/source/HoverTooltipReader.cs. PoBCompare.dll is required for live loadouts.
+Equipment and Squire reads require a compatible **PoBCompare.dll**. See [supported builds and settings](docs/README.en.md#pobcomparedll-sha-256).
 
-From this directory in PowerShell, replace the example path before running.
+## Try these prompts
 
-~~~powershell
-'D:\GameHelper' | Set-Content gamehelper.txt -Encoding UTF8
-.\build.ps1
-~~~
+**Check the active build**
 
-The build creates a local Python environment, installs dependencies, builds the DLL and server, runs tests, checks a clean extraction and writes both archives in releases. It also updates GameHelper/Plugins/Poe2MCP while preserving config/settings.json. Close active MCP sessions before replacing a running executable. Reload plugins after deployment. Run Install-MCP.bat from the installed plugin once to register Codex.
+> Use analyze_current_character and get_live_loadout. Show the character level and snapshot age first. Flag any mismatch with my saved build, then suggest three upgrades using verified gear.
 
-Use .\build.ps1 -PackageOnly to skip deployment. Use -ReuseServer only for packaging changes when build/dist/Poe2MCP.Server.exe is already current. Building Plugin/Poe2MCP.csproj alone updates just the DLL.
+**Inspect Squire equipment**
 
-GameHelper location is developer-only in gamehelper.txt. Optional paths.json supplies local documents and log settings for development and first local deployment. Never include these files, reports, logs, snapshots or user settings in either archive. The shipped server resolves its plugin directory from its executable path.
+Open the Squire equipment view in Skills for three seconds, then ask your assistant:
 
+> Run get_live_squire. Which weapon is visible now? List the equipped items and flag anything that only appears in last_seen.
 
-## Automated releases
+**Check a potential upgrade**
 
-Set the Actions secret GAMEHELPER_SDK_URL to an HTTPS ZIP of the required GameHelper build references with GameHelper.dll at its root. Set the Actions variable GAMEHELPER_SDK_SHA256 to the archive digest. The workflow runs on version tags and skips builds until the digest is configured. Keep personal data out of the build references.
+> Use get_hovered_item to read the item under my cursor. Compare its Life and resistance rolls with the equipped item in that slot. Tell me which values are missing.
+
+<details>
+<summary>Other MCP clients and troubleshooting</summary>
+
+For a local stdio client, point its command to `GameHelper/Plugins/Poe2MCP/Server/Poe2MCP.Server.exe` using the full path and no arguments.
+
+- **Waiting for granted skill tooltip** refers to the optional skill reader. Hover an item with Grants Skill to populate it.
+- **Expired** means the snapshot needs refreshing. Return to the game and check the timestamp in Diagnostics.
+- **Squire Auto** is experimental. If the panel stays undetected, use **Manual capture**. Earlier captures can remain available for up to 120 seconds.
+
+The server runs locally. Your MCP client receives tool results and may send them to its model provider. Keep snapshots and personal settings private when sharing files.
+
+</details>
+
+[Build from source](docs/BUILD.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/misternay/Poe2MCP/issues)
