@@ -1,0 +1,51 @@
+import asyncio, json, sys, time, tempfile
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+root=Path(__file__).resolve().parent
+releases=root/"releases"
+releases.mkdir(exist_ok=True)
+files={"Poe2MCP.dll":root/"Plugin/bin/Release/net10.0-windows/Poe2MCP.dll",
+       "Server/Poe2MCP.Server.exe":root/"build/dist/Poe2MCP.Server.exe",
+       "Install-MCP.bat":root/"package/Install-MCP.bat",
+       "settings.example.json":root/"package/settings.example.json",
+       "README.md":root/"docs/README.md","README.en.md":root/"docs/README.en.md"}
+
+async def check(exe,fixture=None):
+    env=StdioServerParameters(command=str(exe),args=[],cwd=str(exe.parent.parent))
+    async with stdio_client(env) as streams,ClientSession(*streams) as client:
+        await client.initialize()
+        tools=(await client.list_tools()).tools
+        assert len(tools)==18
+        if fixture:
+            fixture.write_text(json.dumps(dict(captured=int(time.time()*1000),level=42)))
+        r=await client.call_tool("get_live_character",{})
+        assert not r.isError and r.structuredContent
+        if fixture:
+            assert r.structuredContent["character"]["level"]==42
+        print("Packaged MCP:",len(tools),"tools, character",r.structuredContent["status"])
+
+if __name__=="__main__":
+    archive=releases/"Poe2MCP.tmp"
+    with ZipFile(archive,"w",ZIP_DEFLATED,compresslevel=1) as z:
+        for name,f in files.items(): z.write(f,"Poe2MCP/"+name)
+        z.writestr("Poe2MCP/data/",b"")
+        z.writestr("Poe2MCP/config/",b"")
+    with tempfile.TemporaryDirectory(prefix="Poe2MCP test ") as tmp, ZipFile(archive) as z:
+        assert z.testzip() is None
+        folder=Path(tmp)/"GameHelper"/"Plugins"
+        z.extractall(folder)
+        plugin=folder/"Poe2MCP"
+        asyncio.run(check(plugin/"Server/Poe2MCP.Server.exe",plugin/"data/character.json"))
+    archive.replace(releases/"Poe2MCP.zip")
+    source=[root/n for n in ("build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
+        "Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
+        "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
+        "package/settings.example.json","docs/README.md","docs/README.en.md")]
+    source.extend((root/"Plugin").glob("*.cs"))
+    with ZipFile(archive,"w",ZIP_DEFLATED) as z:
+        for f in source: z.write(f,"Poe2MCP/"+f.relative_to(root).as_posix())
+    with ZipFile(archive) as z: assert z.testzip() is None
+    archive.replace(releases/"Poe2MCP-source.zip")

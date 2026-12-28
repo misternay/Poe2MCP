@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameHelperDir>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../gamehelper.txt').Trim())</GameHelperDir>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludes>$(DefaultItemExcludes);.venv*/**;inspect/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="$(GameHelperDir)/Plugins/ItemSkillSocketCheck/source/HoverTooltipReader.cs" />
+    <Reference Include="$(GameHelperDir)/GameHelper.dll;$(GameHelperDir)/GameOffsets.dll;$(GameHelperDir)/ImGui.NET.dll;$(GameHelperDir)/ClickableTransparentOverlay.dll;$(GameHelperDir)/Newtonsoft.Json.dll" Private="false" />
+  </ItemGroup>
+  <Target Name="Install" AfterTargets="Build" Condition="'$(SkipInstall)' != 'true'" >
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameHelperDir)/Plugins/Poe2MCP" />
+  </Target>
+</Project>
