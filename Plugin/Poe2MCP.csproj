@@ -1,8 +1,9 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <GameHelperDir>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../gamehelper.txt').Trim())</GameHelperDir>
     <TargetFramework>net10.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
+    <DebugType>none</DebugType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <DefaultItemExcludes>$(DefaultItemExcludes);.venv*/**;inspect/**</DefaultItemExcludes>
@@ -15,3 +16,4 @@
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameHelperDir)/Plugins/Poe2MCP" />
   </Target>
 </Project>
+

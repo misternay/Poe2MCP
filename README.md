@@ -27,3 +27,7 @@ Use .\build.ps1 -PackageOnly to skip deployment. Use -ReuseServer only for packa
 
 GameHelper location is developer-only in gamehelper.txt. Optional paths.json supplies local documents and log settings for development and first local deployment. Never include these files, reports, logs, snapshots or user settings in either archive. The shipped server resolves its plugin directory from its executable path.
 
+
+## Automated releases
+
+Set the Actions secret GAMEHELPER_SDK_URL to an HTTPS ZIP of the required GameHelper build references with GameHelper.dll at its root. Set the Actions variable GAMEHELPER_SDK_SHA256 to the archive digest. The workflow runs on version tags and skips builds until the digest is configured. Keep personal data out of the build references.
