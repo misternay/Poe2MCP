@@ -1,4 +1,8 @@
-﻿# Changelog
+# Changelog
+
+## 1.0.1
+
+GameHelper GitHub install and updates. See the README before the first upgrade.
 
 ## 1.0.0
 

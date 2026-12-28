@@ -1,4 +1,4 @@
-﻿# Poe2MCP | ติดตั้งบน Windows x64
+# Poe2MCP | ติดตั้งบน Windows x64
 
 [English](README.en.md)
 

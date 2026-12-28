@@ -1,4 +1,4 @@
-﻿# Poe2MCP | Windows x64 installation
+# Poe2MCP | Windows x64 installation
 
 [Thai](README.md)
 

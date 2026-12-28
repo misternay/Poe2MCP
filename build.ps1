@@ -35,7 +35,7 @@ try {
             else {Copy-Item -LiteralPath package/settings.example.json -Destination $settings}
         }
         Copy-Item -LiteralPath build/dist/Poe2MCP.Server.exe -Destination (Join-Path $target 'Server') -Force
-        Copy-Item -LiteralPath Plugin/bin/Release/net10.0-windows/Poe2MCP.dll,package/Install-MCP.bat,package/settings.example.json,docs/README.md,docs/README.en.md -Destination $target -Force
+        Copy-Item -LiteralPath plugin.json,Plugin/bin/Release/net10.0-windows/Poe2MCP.dll,package/Install-MCP.bat,package/settings.example.json,docs/README.md,docs/README.en.md -Destination $target -Force
         Write-Output "Installed in $target"
     }
     Write-Output 'Validated releases/Poe2MCP.zip and releases/Poe2MCP-source.zip'

@@ -1,4 +1,4 @@
-﻿# Poe2MCP
+# Poe2MCP
 
 Ask your AI assistant about the Path of Exile 2 character you are playing. A local MCP server exposes 18 tools for checking character snapshots, equipment, skills and Squire gear.
 
@@ -8,9 +8,15 @@ Ask your AI assistant about the Path of Exile 2 character you are playing. A loc
 
 *Illustrated example using test data. A level mismatch is a reason to refresh the export before using its estimates.*
 
+## Install with GameHelper 3.1.0 or later
+
+Close the MCP client before updating so the server executable can be replaced. The plugin refreshes live snapshots after reload. Run Install-MCP.bat once for a new Codex setup.
+
+Open **Settings → Plugins → Add from GitHub** and paste https://github.com/misternay/Poe2MCP . Choose **Use DLL**, confirm and enable the plugin. For later releases use **Check for updates → Update**.
+
 ## Connect your first character
 
-1. Download **Poe2MCP-v1.0.0.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
+1. Download **Poe2MCP-v1.0.1.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
 2. For **Codex CLI**, run `Poe2MCP/Install-MCP.bat`. It registers or replaces the current user's **poe2** server. Start a new Codex session.
 3. In GameHelper, select **Reload all plugins**, enable **Poe2MCP** and enter an area. Wait 3–5 seconds and check the level under **LIVE**.
 

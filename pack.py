@@ -7,7 +7,8 @@ from mcp.client.stdio import stdio_client
 root=Path(__file__).resolve().parent
 releases=root/"releases"
 releases.mkdir(exist_ok=True)
-files={"Poe2MCP.dll":root/"Plugin/bin/Release/net10.0-windows/Poe2MCP.dll",
+files={"plugin.json":root/"plugin.json",
+       "Poe2MCP.dll":root/"Plugin/bin/Release/net10.0-windows/Poe2MCP.dll",
        "Server/Poe2MCP.Server.exe":root/"build/dist/Poe2MCP.Server.exe",
        "Install-MCP.bat":root/"package/Install-MCP.bat",
        "settings.example.json":root/"package/settings.example.json",
@@ -32,7 +33,6 @@ if __name__=="__main__":
     with ZipFile(archive,"w",ZIP_DEFLATED,compresslevel=1) as z:
         for name,f in files.items(): z.write(f,"Poe2MCP/"+name)
         z.writestr("Poe2MCP/data/",b"")
-        z.writestr("Poe2MCP/config/",b"")
     with tempfile.TemporaryDirectory(prefix="Poe2MCP test ") as tmp, ZipFile(archive) as z:
         assert z.testzip() is None
         folder=Path(tmp)/"GameHelper"/"Plugins"
@@ -40,7 +40,7 @@ if __name__=="__main__":
         plugin=folder/"Poe2MCP"
         asyncio.run(check(plugin/"Server/Poe2MCP.Server.exe",plugin/"data/character.json"))
     archive.replace(releases/"Poe2MCP.zip")
-    source=[root/n for n in ("build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
+    source=[root/n for n in ("plugin.json","build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
         "Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
         "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
         "package/settings.example.json","docs/README.md","docs/README.en.md")]

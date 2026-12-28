@@ -21,3 +21,5 @@ GameHelper location is developer-only in gamehelper.txt. Optional paths.json sup
 ## Automated releases
 
 Set the Actions secret GAMEHELPER_SDK_URL to an HTTPS ZIP of the required GameHelper build references with GameHelper.dll at its root. Set the Actions variable GAMEHELPER_SDK_SHA256 to the archive digest. The workflow runs on version tags and skips builds until the digest is configured. Keep personal data out of the build references.
+
+Update Plugin/Poe2MCP.csproj and plugin.json together. The public SDK lacks HoverTooltipReader.cs. Without a configured SDK, run the local package build and publish the versioned ZIP, plugin.json and SHA256SUMS.txt together.

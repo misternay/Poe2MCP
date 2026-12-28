@@ -29,23 +29,21 @@ jobs:
           (Resolve-Path sdk).Path | Set-Content gamehelper.txt
       - name: Package plugin
         run: |
-          if (Test-Path build.ps1) {
-            ./build.ps1 -PackageOnly
-          } else {
-            dotnet build Poe2Market.csproj -c Release -p:SkipInstall=true
-            if ($LASTEXITCODE) { throw 'Build failed' }
-            New-Item -ItemType Directory -Path releases, staging/Poe2Market -Force
-            Copy-Item bin/Release/net10.0-windows/Poe2Market.dll,README.md,README.th.md staging/Poe2Market
-            Compress-Archive staging/Poe2Market releases/Poe2Market.zip
-          }
+          ./build.ps1 -PackageOnly
       - name: Publish versioned ZIP
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if ($env:GITHUB_REF_NAME -notmatch '^v[0-9]+[.][0-9]+[.][0-9]+$') { throw 'Invalid version' }
+          $manifest = Get-Content plugin.json -Raw | ConvertFrom-Json
+          if ("v$($manifest.version)" -ne $env:GITHUB_REF_NAME) { throw 'Manifest version mismatch' }
+          $dll = "Plugin/bin/Release/net10.0-windows/$($manifest.name).dll"
+          if ([Reflection.AssemblyName]::GetAssemblyName((Resolve-Path $dll).Path).Version.ToString(3) -ne $manifest.version) { throw 'DLL version mismatch' }
+          Copy-Item plugin.json releases
           Set-Location releases
           $name = 'Poe2MCP'
           $file = "$name-$env:GITHUB_REF_NAME.zip"
           Rename-Item "$name.zip" $file
           ((Get-FileHash $file).Hash.ToLower() + '  ' + $file) | Set-Content SHA256SUMS.txt -Encoding ascii
-          gh release create $env:GITHUB_REF_NAME $file SHA256SUMS.txt --verify-tag --generate-notes
+          if (gh release list --json tagName --jq '.[].tagName' | Where-Object { $_ -eq $env:GITHUB_REF_NAME }) { return }
+          gh release create $env:GITHUB_REF_NAME $file plugin.json SHA256SUMS.txt --verify-tag --generate-notes
