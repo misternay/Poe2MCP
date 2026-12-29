@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2
+
+- Add price_check_item for Instant Buyout price checks from pasted item text or the Windows clipboard.
+- Bundle a standalone Trade worker. Poe2Market and a running GameHelper are optional for price checks.
+- Return matched and reference offers separately, with Trade links and details about which modifiers were compared.
+
 ## 1.0.1
 
 GameHelper GitHub install and updates. See the README before the first upgrade.

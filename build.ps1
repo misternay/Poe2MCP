@@ -16,6 +16,8 @@ try {
     Assert-CommandSuccess
     dotnet build Plugin/Poe2MCP.csproj -c Release -p:SkipInstall=true --nologo
     Assert-CommandSuccess
+    dotnet publish MarketWorker/MarketWorker.csproj -c Release -r win-x64 --self-contained false -o build/market --nologo
+    Assert-CommandSuccess
     & $python Server/test_mcp.py
     Assert-CommandSuccess
     if (!$ReuseServer) {
@@ -33,6 +35,11 @@ try {
         if (!(Test-Path -LiteralPath $settings)) {
             if (Test-Path -LiteralPath paths.json) {Copy-Item -LiteralPath paths.json -Destination $settings}
             else {Copy-Item -LiteralPath package/settings.example.json -Destination $settings}
+        }
+        $marketTarget=Join-Path $target 'Server/Market'
+        [IO.Directory]::CreateDirectory($marketTarget) | Out-Null
+        foreach ($file in 'Poe2MCP.Market.exe','Poe2MCP.Market.dll','Poe2MCP.Market.runtimeconfig.json','Poe2MCP.Market.deps.json') {
+            Copy-Item -LiteralPath (Join-Path 'build/market' $file) -Destination $marketTarget -Force
         }
         Copy-Item -LiteralPath build/dist/Poe2MCP.Server.exe -Destination (Join-Path $target 'Server') -Force
         Copy-Item -LiteralPath plugin.json,Plugin/bin/Release/net10.0-windows/Poe2MCP.dll,package/Install-MCP.bat,package/settings.example.json,docs/README.md,docs/README.en.md -Destination $target -Force

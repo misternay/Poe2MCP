@@ -111,5 +111,8 @@ Open the Squire equipment view in Skills for three seconds without pressing Capt
 - waiting means the reader has yet to identify the panel. Try Manual capture > Weapon > Capture once with the panel open to help match its layout for this session. Individual capture remains available.
 - reader_unavailable means you should check the installed DLL and reload plugins. Detection uses the English Squire label and may miss some layouts or languages.
 
+## Check item prices
 
+Use **price_check_item** with the full English item text, or press Ctrl+C over a PoE2 item and ask your assistant to price the clipboard item. The tool uses Instant Buyout and returns comparable asking prices and Trade links. Broader searches appear separately as references.
 
+The market worker ships with Poe2MCP and uses the .NET 10 x64 runtime. It can look up pasted items with GameHelper closed. Pass the exact Trade league name when a LootValue cache is unavailable or when pricing in a different league.

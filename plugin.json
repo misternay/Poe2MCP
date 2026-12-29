@@ -1,9 +1,9 @@
 {
   "name": "Poe2MCP",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "repository": "https://github.com/misternay/Poe2MCP",
   "gameHelper": {
     "min": "3.1.0"
   },
-  "description": "Read live character, equipment and Squire snapshots through a local MCP server."
+  "description": "Read character, equipment and Squire snapshots and check item asking prices through a local MCP server."
 }

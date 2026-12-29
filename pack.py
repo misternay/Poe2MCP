@@ -14,12 +14,19 @@ files={"plugin.json":root/"plugin.json",
        "settings.example.json":root/"package/settings.example.json",
        "README.md":root/"docs/README.md","README.en.md":root/"docs/README.en.md"}
 
+for name in ("Poe2MCP.Market.exe", "Poe2MCP.Market.dll", "Poe2MCP.Market.runtimeconfig.json", "Poe2MCP.Market.deps.json"):
+    files["Server/Market/"+name]=root/"build/market"/name
+
 async def check(exe,fixture=None):
     env=StdioServerParameters(command=str(exe),args=[],cwd=str(exe.parent.parent))
     async with stdio_client(env) as streams,ClientSession(*streams) as client:
         await client.initialize()
         tools=(await client.list_tools()).tools
-        assert len(tools)==18
+        assert len(tools)==19
+        assert any(tool.name=="price_check_item" for tool in tools)
+        price=await client.call_tool("price_check_item",{
+            "item_text":"Rarity: Unique\nSvalinn\nCrucible Tower Shield\n--------\nCorrupted"})
+        assert not price.isError and price.structuredContent["status"]=="missing_league", price
         if fixture:
             fixture.write_text(json.dumps(dict(captured=int(time.time()*1000),level=42)))
         r=await client.call_tool("get_live_character",{})
@@ -41,10 +48,13 @@ if __name__=="__main__":
         asyncio.run(check(plugin/"Server/Poe2MCP.Server.exe",plugin/"data/character.json"))
     archive.replace(releases/"Poe2MCP.zip")
     source=[root/n for n in ("plugin.json","build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
-        "Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
+        "Server/market.py","Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
         "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
         "package/settings.example.json","docs/README.md","docs/README.en.md")]
     source.extend((root/"Plugin").glob("*.cs"))
+    source.extend((root/"MarketWorker").glob("*.cs"))
+    source.extend((root/"MarketWorker").glob("*.csproj"))
+    source.extend((root/"MarketWorker"/"Trade").iterdir())
     with ZipFile(archive,"w",ZIP_DEFLATED) as z:
         for f in source: z.write(f,"Poe2MCP/"+f.relative_to(root).as_posix())
     with ZipFile(archive) as z: assert z.testzip() is None

@@ -34,7 +34,7 @@ async def test():
             cwd=str(Path(__file__).resolve().parent))
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
             await client.initialize()
-            assert len((await client.list_tools()).tools) == 18
+            assert len((await client.list_tools()).tools) == 19
             for name in ['get_hovered_item','get_skills']:
                 result = await client.call_tool(name,{})
                 assert not result.isError and result.structuredContent['status']=='last_capture'

@@ -1,0 +1,14 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>none</DebugType>
+    <AssemblyName>Poe2MCP.Market</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Trade/base-types.txt" LogicalName="bases.txt" />
+    <EmbeddedResource Include="Trade/stat-index.json" LogicalName="stats.json" />
+  </ItemGroup>
+</Project>
