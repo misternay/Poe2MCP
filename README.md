@@ -1,6 +1,6 @@
 # Poe2MCP
 
-Ask your AI assistant about the Path of Exile 2 character you are playing. A local MCP server exposes 19 tools for checking character snapshots, equipment, skills, Squire gear and item prices.
+Ask your AI assistant about the Path of Exile 2 character you are playing. A local MCP server exposes 20 tools for checking character snapshots, equipment, skills, Squire gear and item prices.
 
 [**Download for Windows x64**](https://github.com/misternay/Poe2MCP/releases/latest) · [ภาษาไทย](README.th.md) · [Full setup guide](docs/README.en.md)
 
@@ -16,7 +16,7 @@ Open **Settings → Plugins → Add from GitHub** and paste https://github.com/m
 
 ## Connect your first character
 
-1. Download **Poe2MCP-v1.0.2.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
+1. Download **Poe2MCP-v1.0.3.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
 2. For **Codex CLI**, run `Poe2MCP/Install-MCP.bat`. It registers or replaces the current user's **poe2** server. Start a new Codex session.
 3. In GameHelper, select **Reload all plugins**, enable **Poe2MCP** and enter an area. Wait 3–5 seconds and check the level under **LIVE**.
 
@@ -58,3 +58,5 @@ The server runs locally. Your MCP client receives tool results and may send them
 Use **price_check_item** with the full English item text, or press Ctrl+C over a PoE2 item and ask your assistant to price the clipboard item. The tool uses Instant Buyout and returns comparable asking prices and Trade links. Broader searches appear separately as references.
 
 The market worker ships with Poe2MCP and uses the .NET 10 x64 runtime. It can look up pasted items with GameHelper closed. Pass the exact Trade league name when a LootValue cache is unavailable or when pricing in a different league.
+
+For Squire upgrades, call **compare_squire_damage** with **save** before the swap and **compare** after the swap. The tool checks recorded combat conditions before returning a DPS delta. **get_live_loadout** reports when each section was checked and when its values changed. Unverified Squire equipment slots may still contain items.

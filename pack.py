@@ -22,7 +22,7 @@ async def check(exe,fixture=None):
     async with stdio_client(env) as streams,ClientSession(*streams) as client:
         await client.initialize()
         tools=(await client.list_tools()).tools
-        assert len(tools)==19
+        assert len(tools)==20
         assert any(tool.name=="price_check_item" for tool in tools)
         price=await client.call_tool("price_check_item",{
             "item_text":"Rarity: Unique\nSvalinn\nCrucible Tower Shield\n--------\nCorrupted"})
@@ -48,7 +48,7 @@ if __name__=="__main__":
         asyncio.run(check(plugin/"Server/Poe2MCP.Server.exe",plugin/"data/character.json"))
     archive.replace(releases/"Poe2MCP.zip")
     source=[root/n for n in ("plugin.json","build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
-        "Server/market.py","Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
+        "Server/squire_compare.py","Server/market.py","Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
         "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
         "package/settings.example.json","docs/README.md","docs/README.en.md")]
     source.extend((root/"Plugin").glob("*.cs"))

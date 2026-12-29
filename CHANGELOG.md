@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+- Report game-provided per-skill damage, speed and cooldown for the verified Squire.
+- Add compare_squire_damage to compare skill snapshots under matching reported buffs, stacks and weapon set.
+- Read jewels socketed in player gloves separately from passive-tree jewels, and report check time and change time by section.
+- Improve Squire panel detection and mark unverified equipment slots without claiming they are empty.
+
 ## 1.0.2
 
 - Add price_check_item for Instant Buyout price checks from pasted item text or the Windows clipboard.

@@ -132,14 +132,14 @@ internal sealed class Squire
             }
             if(item==0)
             {
-                if(known) slots[name!]=new {status="empty_slot",inventory=id};
+                if(known) slots[name!]=new {status=confirmed?"empty_slot":"unverified_slot",inventory=id};
                 continue;
             }
             candidates[item]=id;
             if(!known) continue;
             object?[] parts={item,null,null,null};
             bool ok=describe.Invoke(null,parts) is true;
-            slots[name!]=new {status=ok?"read":"partial", inventory=id, item=parts[1] as string,
+            slots[name!]=new {status=ok?(confirmed?"read":"unverified_slot"):"partial", inventory=id, item=confirmed?parts[1] as string:null,
                 baseName=parts[2] as string, rarity=parts[3]?.ToString()};
         }
         return slots;
@@ -167,7 +167,38 @@ internal sealed class Squire
             data["stats"]=new {items=LiveDetails.SelectStats(stats.StatsChangedByItems),
                 buffsAndActions=LiveDetails.SelectStats(stats.StatsChangedByBuffAndActions)};
         if(unit.TryGetComponent<Actor>(out var actor,false) && actor!=null)
+        {
             data["skills"]=actor.ActiveSkills.Keys.Take(64).ToArray();
+            try
+            {
+                data["skillStats"]=SquireSkillStats.Read(actor);
+                data["skillStatsSource"]="Game-reported stats for the owned Squire. Null fields were not reported. Values reflect the current buff state; they are not a boss DPS calculation.";
+            }
+            catch(Exception error)
+            {
+                data["skillStatsError"]=error.GetType().Name;
+            }
+        }
+        data["captured"]=DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        data["areaLevel"]=area.CurrentAreaLevel;
+        try
+        {
+            if(unit.TryGetComponent<Buffs>(out var buffs,false) && buffs!=null)
+            {
+                var effects=buffs.StatusEffects.OrderBy(pair=>pair.Key,StringComparer.Ordinal).Take(128).ToArray();
+                data["buffs"]=effects.Select(pair=>pair.Key).ToArray();
+                data["buffState"]=effects.Select(pair=>new
+                {
+                    id=pair.Key, stage=pair.Value.RawStage, charges=pair.Value.Charges, effectiveness=pair.Value.Effectiveness
+                }).ToArray();
+            }
+            if(area.Player.TryGetComponent<Stats>(out var playerStats,false) && playerStats!=null)
+                data["playerWeaponIndex"]=playerStats.CurrentWeaponIndex;
+        }
+        catch(Exception error)
+        {
+            data["combatContextError"]=error.GetType().Name;
+        }
         return data;
     }
 }

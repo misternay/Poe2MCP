@@ -30,11 +30,11 @@ async def test():
         log = root/"Client.txt"
         log.write_text("")
         params = StdioServerParameters(command=sys.executable, args=['-c',
-            f'import server; server.snapshot=server.Path({str(server.snapshot)!r}); server.builds.folder=server.Path({str(saved)!r}); server.builds.export=server.Path({str(exported)!r}); server.builds.prices=server.Path({str(prices)!r}); server.builds.log=server.Path({str(log)!r}); server.server.run()'],
+            f'import server; server.snapshot=server.Path({str(server.snapshot)!r}); server.builds.folder=server.Path({str(saved)!r}); server.builds.export=server.Path({str(exported)!r}); server.builds.prices=server.Path({str(prices)!r}); server.builds.log=server.Path({str(log)!r}); server.builds.plugin=server.Path({str(root)!r}); server.server.run()'],
             cwd=str(Path(__file__).resolve().parent))
         async with stdio_client(params) as streams, ClientSession(*streams) as client:
             await client.initialize()
-            assert len((await client.list_tools()).tools) == 19
+            assert len((await client.list_tools()).tools) == 20
             for name in ['get_hovered_item','get_skills']:
                 result = await client.call_tool(name,{})
                 assert not result.isError and result.structuredContent['status']=='last_capture'
@@ -71,12 +71,41 @@ async def test():
             sample["sections"]["Skill"]["groups"][0]["gemId"]="Metadata/Items/Gems/SkillGemAscendancySquireCompanion"
             loadout.write_text(json.dumps(sample))
             sq=await companion()
-            assert sq["equipment"]["Weapon"]["item"]["name"]=="Staff" and "health" not in sq["unit"]
+            assert sq["equipment"]["Weapon"]["status"]=="unverified_slot" and "health" not in sq["unit"]
+            sample["companion"]["mapped"]={"88":"Weapon"}
             sample["companion"]["manual"]={"Weapon":{"captured":int(time.time()*1000),"item":json.dumps({"name":"Other"})},"Boots":{"captured":1}}
             sample["companion"]["unit"]["status"]="owned_match"
+            sample["companion"]["unit"]["skillStats"]=[{
+                "skillId":"BladeOfNight","averageHit":123.5,"attacksPerSecond":3.25,
+                "dps":401.375,"cooldownSeconds":None,"status":"reported"}]
+            sample["companion"]["unit"].update(areaLevel=65,playerWeaponIndex=1,type="Squire",buffState=[
+                {"id":"flame_link_target","stage":1,"charges":0,"effectiveness":0}])
+            sample["sectionReads"]={"Jewel":{"checkedAt":int(time.time()*1000),"status":"verified_current"}}
+            sample["sections"]["Jewel"]={"0":json.dumps({"name":"Dusk Splinter"})}
             loadout.write_text(json.dumps(sample))
+            async def compare_damage(action):
+                return (await client.call_tool("compare_squire_damage",{"action":action})).structuredContent
+            assert (await compare_damage("compare"))["status"]=="baseline_missing"
+            sample["sections"]["Jewel"]={"0":json.dumps({"name":"From Nothing"})}
+            sample["sections"]["GearJewels"]={"Gloves socket 2":json.dumps({"name":"Dusk Splinter"})}
+            sample["sectionReads"]["GearJewels"]={"checkedAt":int(time.time()*1000),"status":"verified_current"}
+            loadout.write_text(json.dumps(sample))
+            assert (await gear("GearJewels"))["data"]["Gloves socket 2"]["name"]=="Dusk Splinter"
+            baseline=(await compare_damage("save"))["baseline"]
+            assert baseline["verified_jewels"]==["From Nothing"] and baseline["verified_glove_jewels"]==["Dusk Splinter"]
+            sample["companion"]["unit"]["skillStats"][0]["dps"]=441.5125
+            loadout.write_text(json.dumps(sample))
+            compare=await compare_damage("compare")
+            assert compare["status"]=="compared" and compare["deltas"]["dps"]["percent"]==10
+            sample["companion"]["unit"]["buffState"][0]["charges"]=10
+            loadout.write_text(json.dumps(sample))
+            compare=await compare_damage("compare")
+            assert compare["status"]=="different_context" and compare["changed"]==["buffState"] and "deltas" not in compare
             sq=await companion()
             assert sq["unit"]["health"]["Current"]==999
+            skill=sq["unit"]["skillStats"][0]
+            assert skill["skillId"]=="BladeOfNight" and skill["averageHit"]==123.5
+            assert skill["attacksPerSecond"]==3.25 and skill["cooldownSeconds"] is None
             assert sq["equipment"]["Weapon"]["item"]["name"]=="Staff"
             assert sq["manual_captures"]["Weapon"]["item"]["name"]=="Other"
             assert "Boots" not in sq["manual_captures"]

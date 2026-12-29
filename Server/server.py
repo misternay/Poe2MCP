@@ -2,6 +2,7 @@ import json
 import sys
 import builds
 import market
+import squire_compare
 import time
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
@@ -86,8 +87,14 @@ def get_live_squire() -> dict[str, object]:
 
 
 @server.tool()
+def compare_squire_damage(action: str = "compare", skill_id: str = "BladeOfNight") -> dict[str, object]:
+    """Save one current Squire skill baseline or compare against it. Report deltas only when known buff state, area level and active weapon set match. Expects a summoned Squire."""
+    return squire_compare.run(data_file("loadout.json"), builds.plugin / "config/squire_damage_baseline.json", action, skill_id)
+
+
+@server.tool()
 def get_live_loadout(section: str = "summary", search: str = "") -> dict[str, object]:
-    """Direct game snapshot. Section: summary, Gear, ExtraGear, Jewel, Skill or Passive. Search slot names or passive labels. No saved build needed."""
+    """Direct game snapshot. Section: summary, Gear, ExtraGear, Jewel (passive tree), GearJewels (glove sockets), Skill or Passive. Search slot names or passive labels. No saved build needed."""
     return loadout.query(data_file("loadout.json"),section,search)
 
 
