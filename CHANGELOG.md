@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.5
+
+- Organize the plugin source into player readers and Squire readers.
+- Include the nested readers in the source ZIP, keeping generated files and runtime snapshots out.
+
 ## 1.0.4
 
 - Resolve class-specific passive names and stats using the class in saved PoB builds.

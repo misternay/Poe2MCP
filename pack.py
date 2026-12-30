@@ -76,7 +76,14 @@ if __name__=="__main__":
         "Server/squire_compare.py","Server/market.py","Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
         "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
         "package/settings.example.json","docs/BUILD.md","docs/README.md","docs/README.en.md","docs/example.png")]
-    source.extend((root/"Plugin").glob("*.cs"))
+    plugin_source = root / "Plugin"
+    source.extend(sorted(
+        path for path in plugin_source.rglob("*.cs")
+        if not any(
+            part in {"bin", "obj", "inspect"} or part.startswith(".venv")
+            for part in path.relative_to(plugin_source).parts[:-1]
+        )
+    ))
     source.extend((root/"MarketWorker").glob("*.cs"))
     source.extend((root/"MarketWorker").glob("*.csproj"))
     source.extend((root/"MarketWorker"/"Trade").iterdir())
