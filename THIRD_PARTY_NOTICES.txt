@@ -1,0 +1,8 @@
+Poe2MCP includes HoverTooltipReader.cs from the ItemSkillSocketCheck plugin
+in its GameHelper plugin assembly under permission to distribute it with
+Poe2MCP. That file remains subject to its own terms.
+
+The packaged MCP server includes Python and Python dependencies. Their
+license texts and notices are in the licenses directory of the runtime ZIP.
+Dependency names, pinned versions and their upstream distributions are
+listed in Server/requirements.txt in the source archive.

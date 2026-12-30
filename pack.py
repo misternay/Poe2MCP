@@ -1,4 +1,9 @@
-import asyncio, json, sys, time, tempfile
+import asyncio
+import json
+import sys
+import tempfile
+import time
+from importlib.metadata import distribution
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 from mcp import ClientSession,StdioServerParameters
@@ -8,6 +13,8 @@ root=Path(__file__).resolve().parent
 releases=root/"releases"
 releases.mkdir(exist_ok=True)
 files={"plugin.json":root/"plugin.json",
+       "LICENSE":root/"LICENSE",
+       "THIRD_PARTY_NOTICES.txt":root/"THIRD_PARTY_NOTICES.txt",
        "Poe2MCP.dll":root/"Plugin/bin/Release/net10.0-windows/Poe2MCP.dll",
        "Server/Poe2MCP.Server.exe":root/"build/dist/Poe2MCP.Server.exe",
        "Install-MCP.bat":root/"package/Install-MCP.bat",
@@ -16,6 +23,22 @@ files={"plugin.json":root/"plugin.json",
 
 for name in ("Poe2MCP.Market.exe", "Poe2MCP.Market.dll", "Poe2MCP.Market.runtimeconfig.json", "Poe2MCP.Market.deps.json"):
     files["Server/Market/"+name]=root/"build/market"/name
+
+def runtime_licenses():
+    requirements = (root / "Server/requirements.txt").read_text(encoding="utf-8").splitlines()
+    package_names = [line.split("==", 1)[0] for line in requirements if "==" in line]
+    runtime = {"Python/LICENSE.txt": Path(sys.base_prefix) / "LICENSE.txt"}
+    for package_name in [*package_names, "PyInstaller"]:
+        package = distribution(package_name)
+        for entry in package.files or []:
+            folder = entry.parts[0]
+            if not folder.endswith(".dist-info") or len(entry.parts) < 2:
+                continue
+            if entry.parts[1].lower() == "licenses" or entry.name.lower().startswith(("license", "notice", "copying")):
+                name = Path(*entry.parts[1:]).as_posix()
+                runtime[f"{package_name}/{name}"] = entry.locate()
+    return runtime
+
 
 async def check(exe,fixture=None):
     env=StdioServerParameters(command=str(exe),args=[],cwd=str(exe.parent.parent))
@@ -39,6 +62,8 @@ if __name__=="__main__":
     archive=releases/"Poe2MCP.tmp"
     with ZipFile(archive,"w",ZIP_DEFLATED,compresslevel=1) as z:
         for name,f in files.items(): z.write(f,"Poe2MCP/"+name)
+        for name, path in sorted(runtime_licenses().items()):
+            z.write(path, f"Poe2MCP/licenses/{name}")
         z.writestr("Poe2MCP/data/",b"")
     with tempfile.TemporaryDirectory(prefix="Poe2MCP test ") as tmp, ZipFile(archive) as z:
         assert z.testzip() is None
@@ -47,10 +72,10 @@ if __name__=="__main__":
         plugin=folder/"Poe2MCP"
         asyncio.run(check(plugin/"Server/Poe2MCP.Server.exe",plugin/"data/character.json"))
     archive.replace(releases/"Poe2MCP.zip")
-    source=[root/n for n in ("plugin.json","build.ps1","pack.py","README.md",".gitignore","Plugin/Poe2MCP.csproj",
+    source=[root/n for n in ("plugin.json","build.ps1","pack.py","README.md","README.th.md","CHANGELOG.md","LICENSE","THIRD_PARTY_NOTICES.txt",".gitignore","Plugin/Poe2MCP.csproj",
         "Server/squire_compare.py","Server/market.py","Server/builds.py","Server/loadout.py","Server/server.py","Server/test_mcp.py",
         "Server/requirements.txt","Server/requirements-build.txt","package/Install-MCP.bat",
-        "package/settings.example.json","docs/README.md","docs/README.en.md")]
+        "package/settings.example.json","docs/BUILD.md","docs/README.md","docs/README.en.md","docs/example.png")]
     source.extend((root/"Plugin").glob("*.cs"))
     source.extend((root/"MarketWorker").glob("*.cs"))
     source.extend((root/"MarketWorker").glob("*.csproj"))

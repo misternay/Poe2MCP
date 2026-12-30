@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.4
+
+- Resolve class-specific passive names and stats using the class in saved PoB builds.
+- Flag class-dependent passives in live snapshots when the character's class is unavailable.
+- Include build instructions, documentation and the MIT license in the source archive.
+
 ## 1.0.3
 
 - Report game-provided per-skill damage, speed and cooldown for the verified Squire.

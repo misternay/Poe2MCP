@@ -73,7 +73,7 @@ Look for a status of `recent`. Match the reported level and at least one equippe
 4. Verify the character yourself. Only analyze_current_character checks both the 120-second export age limit and the character level. A matching level cannot establish identity. Unreadable slots may retain old values.
 5. To compare DPS, duplicate the build in PoB, change just one item and keep the main skill and conditions identical. Save both files and call compare_builds.
 
-Reference data comes from Data and TreeData under Documents/Path of Building Community (PoE2). If unknown_passive_ids or unknown_gem_ids contains entries, rely on raw game IDs and values. Avoid drawing conclusions about effects or DPS from unmatched labels. Check data versions even if all names resolve.
+Reference data comes from Data and TreeData under Documents/Path of Building Community (PoE2). If unknown_passive_ids or unknown_gem_ids contains entries, rely on raw game IDs and values. Avoid drawing conclusions about effects or DPS from unmatched labels. Check data versions even if all names resolve. For class-dependent passives in a live snapshot, look up class_dependent_passive_ids in the in-game tree for your character.
 
 ## 4. Troubleshooting and removal
 

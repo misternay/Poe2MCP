@@ -1,10 +1,36 @@
 import asyncio, json, sys, tempfile, time
 from pathlib import Path
+from unittest.mock import patch
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 import server
+import builds
+import loadout as live_loadout
+
+
+def test_class_dependent_passives():
+    catalog = {
+        "59915": {
+            "name": "Projectile Damage",
+            "stats": ["10% increased Projectile Damage"],
+            "isSwitchable": True,
+            "options": {"Duelist": {"name": "Attack Damage", "stats": ["10% increased Attack Damage"]}},
+        }
+    }
+    node = catalog["59915"]
+    assert builds.passive_label(node, "Duelist") == ("Attack Damage", ["10% increased Attack Damage"])
+    assert builds.passive_label(node, "Mercenary") == ("Projectile Damage", ["10% increased Projectile Damage"])
+    assert builds.passive_label(node) == (None, None)
+
+    tree = {"status": "recent", "sections": {"Passive": {"hashes": [59915]}}}
+    with patch.object(live_loadout, "read", return_value=tree), patch.object(builds, "nodes", return_value=catalog):
+        result = live_loadout.query(Path("unused"), "Passive", "Projectile")
+    assert result["class_dependent_passive_ids"] == [59915]
+    assert result["node_labels"] == {}
+    assert result["data"]["hashes"] == [59915]
 
 async def test():
+    test_class_dependent_passives()
     with tempfile.TemporaryDirectory() as folder:
         server.snapshot = Path(folder) / 'hover.json'
         assert server.get_hovered_item()['status'] == 'waiting'

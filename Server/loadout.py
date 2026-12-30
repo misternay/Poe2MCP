@@ -127,13 +127,22 @@ def query(path, section, search=""):
         return {**result,"status":"section_unavailable"}
     value=sections[section]
     if section=="Passive" and isinstance(value,dict):
-        mapped={}
+        mapped = {}
+        class_dependent = []
         for node_id in value.get("hashes") or []:
-            node=catalog.get(str(node_id),{})
-            entry={k:node.get(k) for k in ("name","ascendancyName","stats")}
+            key = str(node_id)
+            node = catalog.get(key, {})
+            if node.get("isSwitchable") and isinstance(node.get("options"), dict):
+                class_dependent.append(node_id)
+                continue
+            name, stats = builds.passive_label(node)
+            entry = {"name": name, "stats": stats, "ascendancyName": node.get("ascendancyName")}
             if search.casefold() in str(entry).casefold():
-                mapped[str(node_id)]=entry if search else entry["name"]
-        result["node_labels"]=mapped
+                mapped[key] = entry if search else name
+        result["node_labels"] = mapped
+        if class_dependent:
+            result["class_dependent_passive_ids"] = class_dependent
+            result["class_dependent_passive_note"] = "These nodes have class-specific names or stats. The live snapshot does not identify the class."
     elif section in ("Gear","ExtraGear","Jewel","GearJewels") and isinstance(value,dict):
         value={k:v for k,v in value.items() if search.casefold() in k.casefold()}
         result["note"]="Raw roll values and local reference templates, not computed effects. Missing slots are unknown."

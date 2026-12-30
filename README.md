@@ -16,7 +16,7 @@ Open **Settings → Plugins → Add from GitHub** and paste https://github.com/m
 
 ## Connect your first character
 
-1. Download **Poe2MCP-v1.0.3.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
+1. Download **Poe2MCP-v1.0.4.zip** under Assets and extract it into `GameHelper/Plugins`. The server is included.
 2. For **Codex CLI**, run `Poe2MCP/Install-MCP.bat`. It registers or replaces the current user's **poe2** server. Start a new Codex session.
 3. In GameHelper, select **Reload all plugins**, enable **Poe2MCP** and enter an area. Wait 3–5 seconds and check the level under **LIVE**.
 
@@ -52,6 +52,8 @@ The server runs locally. Your MCP client receives tool results and may send them
 </details>
 
 [Build from source](docs/BUILD.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/misternay/Poe2MCP/issues)
+
+Original Poe2MCP code is available under the MIT license. The plugin assembly also includes `HoverTooltipReader.cs` from ItemSkillSocketCheck under permission to distribute it with Poe2MCP. [MIT License](LICENSE) · [Build dependencies](docs/BUILD.md)
 
 ## Check item prices
 

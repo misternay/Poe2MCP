@@ -130,6 +130,15 @@ def nodes(version):
     return json.loads(path.read_bytes())["nodes"] if path.is_file() else {}
 
 
+def passive_label(node, character_class=None):
+    options = node.get("options")
+    if node.get("isSwitchable") and isinstance(options, dict):
+        if not character_class:
+            return None, None
+        node = options.get(character_class, node)
+    return node.get("name"), node.get("stats")
+
+
 def get_passive_tree(build: str = "", search: str = "") -> dict[str, object]:
     """Allocated node IDs and names. Filter by name or modifier to include matching stats."""
     info, root, _ = read(build)
@@ -146,11 +155,11 @@ def get_passive_tree(build: str = "", search: str = "") -> dict[str, object]:
     found = {}
     for key in re.findall(r"\d+",spec.get("nodes","")):
         node = catalog.get(key,{})
-        name = node.get("name")
+        name, stats = passive_label(node, info["className"])
         if not search:
             found[key] = name
-        elif search.casefold() in str([name,node.get("stats")]).casefold():
-            found[key] = [name,node.get("stats")]
+        elif search.casefold() in str([name, stats]).casefold():
+            found[key] = [name, stats]
     return {**info,"tree_version":version,"nodes":found}
 
 

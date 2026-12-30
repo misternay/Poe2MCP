@@ -15,6 +15,8 @@ The build creates a local Python environment, installs dependencies, builds the 
 
 Use .\build.ps1 -PackageOnly to skip deployment. Use -ReuseServer only for packaging changes when build/dist/Poe2MCP.Server.exe is already current. Building Plugin/Poe2MCP.csproj alone updates just the DLL.
 
+Run `.venv\Scripts\python.exe Server/test_mcp.py` from the repository root to rerun the MCP tool tests after the first build. The tests use local fixtures. `Plugin/` reads the game and writes JSON snapshots, `Server/` serves those snapshots and PoB exports over MCP, and `MarketWorker/` builds the standalone Trade worker.
+
 GameHelper location is developer-only in gamehelper.txt. Optional paths.json supplies local documents and log settings for development and first local deployment. Never include these files, reports, logs, snapshots or user settings in either archive. The shipped server resolves its plugin directory from its executable path.
 
 
